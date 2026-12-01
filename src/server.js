@@ -1,10 +1,12 @@
-const { createApp } = require('./app');
+const { createApplication } = require('./index');
 const { logger } = require('./shared/logger');
 
 const PORT = Number(process.env.PORT) || 3000;
 
 function start() {
-  const app = createApp();
+  const app = createApplication({
+    cookieOptions: { secure: process.env.NODE_ENV === 'production' },
+  });
   return app.listen(PORT, () => logger.info('server started', { port: PORT }));
 }
 
