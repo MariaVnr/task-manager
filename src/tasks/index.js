@@ -1,11 +1,10 @@
-const { getCurrentUserId } = require('../auth');
+const { createTasksService } = require('./service');
+const { createTasksRouter } = require('./routes');
+const { createMemoryTasksRepository } = require('./repository.memory');
 
-function listTasksFor(session) {
-  const userId = getCurrentUserId(session);
-  if (userId === null) {
-    throw new Error('Unauthorized');
-  }
-  return [];
+function createTasksModule({ tasksRepo, authenticate }) {
+  const service = createTasksService({ tasksRepo });
+  return { router: createTasksRouter({ tasks: service, authenticate }) };
 }
 
-module.exports = { listTasksFor };
+module.exports = { createTasksModule, createMemoryTasksRepository };
