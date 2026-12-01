@@ -1,4 +1,5 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
+const { Unauthorized } = require('./errors');
 
 const storage = new AsyncLocalStorage();
 
@@ -17,4 +18,12 @@ function setContextValue(key, value) {
   }
 }
 
-module.exports = { runWithContext, getContext, setContextValue };
+function requireUserId() {
+  const { userId } = getContext();
+  if (userId === undefined) {
+    throw new Unauthorized();
+  }
+  return userId;
+}
+
+module.exports = { runWithContext, getContext, setContextValue, requireUserId };
