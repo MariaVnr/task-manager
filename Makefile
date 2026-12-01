@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test build check
+.PHONY: setup fmt lint test build check db-up db-down migrate migrate-test
 
 setup:
 	npm install
@@ -18,3 +18,14 @@ build:
 check:
 	npm run check
 
+db-up:
+	docker compose up -d --wait
+
+db-down:
+	docker compose down
+
+migrate:
+	npm run migrate
+
+migrate-test:
+	npm run migrate:test
