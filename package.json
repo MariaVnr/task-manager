@@ -8,6 +8,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "coverage": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage \"tests/**/*.test.js\"",
     "build": "node -e \"require('./src/index')\"",
     "start": "node --env-file-if-exists=.env src/server.js",
     "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
