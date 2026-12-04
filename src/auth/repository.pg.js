@@ -47,18 +47,22 @@ function createPgAuthRepository({ db }) {
          FROM users
          WHERE lower(email) = lower($1)`,
         [email],
+        { retry: true },
       );
       return rows[0] ? toUser(rows[0]) : null;
     },
 
     async createSession(userId) {
-      const { rows } = await db.query(
-        `INSERT INTO sessions (user_id, expires_at)
-         VALUES ($1, now() + interval '7 days')
-         RETURNING id, user_id, created_at, expires_at`,
-        [userId],
-      );
-      return toSession(rows[0]);
+      return db.transaction(async () => {
+        await db.query('DELETE FROM sessions WHERE user_id = $1 AND expires_at <= now()', [userId]);
+        const { rows } = await db.query(
+          `INSERT INTO sessions (user_id, expires_at)
+           VALUES ($1, now() + interval '7 days')
+           RETURNING id, user_id, created_at, expires_at`,
+          [userId],
+        );
+        return toSession(rows[0]);
+      });
     },
 
     async findSession(id) {
@@ -70,6 +74,7 @@ function createPgAuthRepository({ db }) {
          FROM sessions
          WHERE id = $1 AND expires_at > now()`,
         [id],
+        { retry: true },
       );
       return rows[0] ? toSession(rows[0]) : null;
     },

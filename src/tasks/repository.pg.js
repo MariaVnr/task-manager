@@ -50,6 +50,7 @@ function createPgTasksRepository({ db }) {
          WHERE ${conditions.join(' AND ')}
          ORDER BY created_at DESC, id DESC`,
         params,
+        { retry: true },
       );
       return rows.map(toTask);
     },
@@ -58,6 +59,7 @@ function createPgTasksRepository({ db }) {
       const { rows } = await db.query(
         `SELECT ${COLUMNS} FROM tasks WHERE id = $1 AND user_id = $2`,
         [id, userId],
+        { retry: true },
       );
       return rows[0] ? toTask(rows[0]) : null;
     },
