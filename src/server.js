@@ -1,17 +1,37 @@
 const { createApplication } = require('./index');
+const { loadConfig } = require('./config');
+const { createDb } = require('./shared/db');
 const { logger } = require('./shared/logger');
 
-const PORT = Number(process.env.PORT) || 3000;
+async function start() {
+  const config = loadConfig();
+  const db = createDb({ connectionString: config.databaseUrl });
 
-function start() {
-  const app = createApplication({
-    cookieOptions: { secure: process.env.NODE_ENV === 'production' },
-  });
-  return app.listen(PORT, () => logger.info('server started', { port: PORT }));
+  try {
+    await db.verify();
+  } catch (error) {
+    logger.error('database is unavailable at startup', { error: error.message });
+    await db.close().catch(() => {});
+    throw error;
+  }
+
+  const app = createApplication({ db, cookieOptions: config.cookieOptions });
+  const server = app.listen(config.port, () =>
+    logger.info('server started', { port: config.port }),
+  );
+
+  const shutdown = () => {
+    logger.info('shutting down');
+    server.close(() => db.close().finally(() => process.exit(0)));
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+
+  return server;
 }
 
 if (require.main === module) {
-  start();
+  start().catch(() => process.exit(1));
 }
 
 module.exports = { start };

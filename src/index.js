@@ -1,10 +1,14 @@
 const { createApp } = require('./app');
-const { createAuthModule, createMemoryAuthRepository } = require('./auth');
-const { createTasksModule, createMemoryTasksRepository } = require('./tasks');
+const { createAuthModule, createMemoryAuthRepository, createPgAuthRepository } = require('./auth');
+const {
+  createTasksModule,
+  createMemoryTasksRepository,
+  createPgTasksRepository,
+} = require('./tasks');
 
-function createApplication({ cookieOptions, log } = {}) {
-  const authRepo = createMemoryAuthRepository();
-  const tasksRepo = createMemoryTasksRepository();
+function createApplication({ db, cookieOptions, log } = {}) {
+  const authRepo = db ? createPgAuthRepository({ db }) : createMemoryAuthRepository();
+  const tasksRepo = db ? createPgTasksRepository({ db }) : createMemoryTasksRepository();
 
   const auth = createAuthModule({ authRepo, cookieOptions });
   const tasks = createTasksModule({ tasksRepo, authenticate: auth.authenticate });
