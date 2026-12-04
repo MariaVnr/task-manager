@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createApplication } = require('../../src/index');
 const { createDb } = require('../../src/shared/db');
 const { createLogger } = require('../../src/shared/logger');
+const { resetTestDatabase } = require('../helpers/test-db');
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
@@ -19,7 +20,7 @@ async function startApiFor(storage, { makeDb, ...options } = {}) {
     db = createDb({ connectionString: TEST_DATABASE_URL, log });
   }
   if (storage === 'postgres') {
-    await db.pool.query('TRUNCATE users, sessions, tasks RESTART IDENTITY CASCADE');
+    await resetTestDatabase(db.pool);
   }
 
   const app = createApplication({ ...options, db: db ?? undefined, log });
