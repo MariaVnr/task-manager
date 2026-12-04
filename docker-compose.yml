@@ -1,0 +1,23 @@
+name: task-manager
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: task-manager-db
+    environment:
+      POSTGRES_USER: taskmanager
+      POSTGRES_PASSWORD: taskmanager
+      POSTGRES_DB: taskmanager_api
+    ports:
+      - '127.0.0.1:5439:5432'
+    volumes:
+      - task-manager-pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U taskmanager -d taskmanager_api']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  task-manager-pgdata:
