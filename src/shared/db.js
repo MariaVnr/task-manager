@@ -1,6 +1,7 @@
 const { Pool } = require('pg');
 const { ServiceUnavailable } = require('./errors');
 const { logger } = require('./logger');
+const { getContext, runWithContext } = require('./context');
 
 const CONNECTION_ERROR_CODES = new Set([
   'ECONNREFUSED',
@@ -11,6 +12,7 @@ const CONNECTION_ERROR_CODES = new Set([
 ]);
 const CONNECTION_ERROR_MESSAGE =
   /connection terminated|timeout exceeded when trying to connect|connection error/i;
+const DEFAULT_RETRY_DELAYS_MS = [50, 200];
 
 function isConnectionError(error) {
   const code = String(error?.code ?? '');
@@ -26,7 +28,20 @@ function compact(sql) {
   return sql.replace(/\s+/g, ' ').trim();
 }
 
-function createDb({ connectionString, log = logger, poolOptions = {} }) {
+function toServiceUnavailable(error) {
+  const unavailable = new ServiceUnavailable();
+  unavailable.cause = error;
+  return unavailable;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function createDb({
+  connectionString,
+  log = logger,
+  poolOptions = {},
+  retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
+}) {
   if (!connectionString) {
     throw new Error('connectionString is required');
   }
@@ -34,10 +49,10 @@ function createDb({ connectionString, log = logger, poolOptions = {} }) {
   const pool = new Pool({ connectionString, connectionTimeoutMillis: 3000, ...poolOptions });
   pool.on('error', (error) => log.error('idle database client error', { error: error.message }));
 
-  async function query(text, params = []) {
+  async function run(executor, text, params) {
     const startedAt = Date.now();
     try {
-      const result = await pool.query(text, params);
+      const result = await executor.query(text, params);
       log.info('sql', {
         sql: compact(text),
         paramCount: params.length,
@@ -53,12 +68,48 @@ function createDb({ connectionString, log = logger, poolOptions = {} }) {
         error: error.message,
         durationMs: Date.now() - startedAt,
       });
-      if (isConnectionError(error)) {
-        const unavailable = new ServiceUnavailable();
-        unavailable.cause = error;
-        throw unavailable;
+      throw isConnectionError(error) ? toServiceUnavailable(error) : error;
+    }
+  }
+
+  async function query(text, params = [], { retry = false } = {}) {
+    const tx = getContext().tx;
+    const delays = retry && !tx ? retryDelaysMs : [];
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await run(tx ?? pool, text, params);
+      } catch (error) {
+        if (!(error instanceof ServiceUnavailable) || attempt >= delays.length) {
+          throw error;
+        }
+        log.warn('sql retry', { attempt: attempt + 1, delayMs: delays[attempt] });
+        await sleep(delays[attempt]);
       }
+    }
+  }
+
+  async function transaction(work) {
+    if (getContext().tx) {
+      return work();
+    }
+    let client;
+    try {
+      client = await pool.connect();
+    } catch (error) {
+      throw isConnectionError(error) ? toServiceUnavailable(error) : error;
+    }
+    let broken = false;
+    try {
+      await run(client, 'BEGIN', []);
+      const result = await runWithContext({ ...getContext(), tx: client }, work);
+      await run(client, 'COMMIT', []);
+      return result;
+    } catch (error) {
+      broken = error instanceof ServiceUnavailable;
+      await run(client, 'ROLLBACK', []).catch(() => {});
       throw error;
+    } finally {
+      client.release(broken);
     }
   }
 
@@ -70,7 +121,7 @@ function createDb({ connectionString, log = logger, poolOptions = {} }) {
     await pool.end();
   }
 
-  return { query, verify, close, pool };
+  return { query, transaction, verify, close, pool };
 }
 
 module.exports = { createDb };
