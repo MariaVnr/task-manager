@@ -5,9 +5,9 @@ const { createDb } = require('../../src/shared/db');
 const { createLogger } = require('../../src/shared/logger');
 const { runWithContext } = require('../../src/shared/context');
 const { createPgTasksRepository } = require('../../src/tasks/repository.pg');
+const { requireTestDatabaseUrl } = require('../helpers/test-db');
 
-const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
-const withDb = TEST_DATABASE_URL ? test : test.skip;
+const TEST_DATABASE_URL = requireTestDatabaseUrl();
 
 const lines = [];
 const db = TEST_DATABASE_URL
@@ -22,7 +22,7 @@ after(() => db?.close());
 const sqlCount = (requestId) =>
   lines.filter((line) => line.msg === 'sql' && line.requestId === requestId).length;
 
-withDb('N+1: наївний список дає 1+N запитів, поточна реалізація один', async () => {
+test('N+1: наївний список дає 1+N запитів, поточна реалізація один', async () => {
   const email = `n1-${randomUUID()}@example.com`;
   const { rows } = await db.query(
     'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id',
@@ -37,7 +37,6 @@ withDb('N+1: наївний список дає 1+N запитів, поточн
       await repo.insert(userId, { title: `Task ${i}` });
     }
 
-    // Наївний варіант: спочатку id, потім окремий запит на кожну задачу
     await runWithContext({ requestId: 'naive' }, async () => {
       const ids = await db.query('SELECT id FROM tasks WHERE user_id = $1', [userId]);
       for (const { id } of ids.rows) {
@@ -45,7 +44,6 @@ withDb('N+1: наївний список дає 1+N запитів, поточн
       }
     });
 
-    // Поточна реалізація: один запит незалежно від кількості задач
     await runWithContext({ requestId: 'current' }, () => repo.list(userId));
 
     assert.equal(sqlCount('naive'), taskCount + 1);

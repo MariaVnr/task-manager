@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { createDb } = require('../../src/shared/db');
 const { createLogger } = require('../../src/shared/logger');
+const { requireTestDatabaseUrl } = require('../helpers/test-db');
 
-const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
-const withDb = TEST_DATABASE_URL ? test : test.skip;
+const TEST_DATABASE_URL = requireTestDatabaseUrl();
 
 const db = TEST_DATABASE_URL
   ? createDb({ connectionString: TEST_DATABASE_URL, log: createLogger(() => {}) })
@@ -26,7 +26,7 @@ async function withUser(check) {
   }
 }
 
-withDb('міграція створила таблиці users, sessions і tasks', async () => {
+test('міграція створила таблиці users, sessions і tasks', async () => {
   const { rows } = await db.query(
     `SELECT table_name FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = ANY($1)
@@ -40,7 +40,7 @@ withDb('міграція створила таблиці users, sessions і task
   );
 });
 
-withDb('email унікальний без урахування регістру', async () => {
+test('email унікальний без урахування регістру', async () => {
   await withUser(async (id, email) => {
     await assert.rejects(
       db.query('INSERT INTO users (email, password_hash) VALUES ($1, $2)', [
@@ -52,7 +52,7 @@ withDb('email унікальний без урахування регістру'
   });
 });
 
-withDb('нове завдання отримує статус todo і пріоритет medium', async () => {
+test('нове завдання отримує статус todo і пріоритет medium', async () => {
   await withUser(async (userId) => {
     const { rows } = await db.query(
       'INSERT INTO tasks (user_id, title) VALUES ($1, $2) RETURNING status, priority, deadline',
@@ -63,7 +63,7 @@ withDb('нове завдання отримує статус todo і пріор
   });
 });
 
-withDb('CHECK відхиляє невідомий статус, пріоритет і порожню назву', async () => {
+test('CHECK відхиляє невідомий статус, пріоритет і порожню назву', async () => {
   await withUser(async (userId) => {
     const insert = (title, status, priority) =>
       db.query('INSERT INTO tasks (user_id, title, status, priority) VALUES ($1, $2, $3, $4)', [
@@ -79,13 +79,13 @@ withDb('CHECK відхиляє невідомий статус, пріорите
   });
 });
 
-withDb('завдання без існуючого власника неможливе', async () => {
+test('завдання без існуючого власника неможливе', async () => {
   await assert.rejects(db.query(`INSERT INTO tasks (user_id, title) VALUES (2147483647, 'A')`), {
     code: '23503',
   });
 });
 
-withDb('видалення користувача каскадно видаляє його завдання й сесії', async () => {
+test('видалення користувача каскадно видаляє його завдання й сесії', async () => {
   await withUser(async (userId) => {
     await db.query(`INSERT INTO tasks (user_id, title) VALUES ($1, 'A')`, [userId]);
     await db.query(
