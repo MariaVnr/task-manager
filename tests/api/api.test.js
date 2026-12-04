@@ -383,3 +383,33 @@ nodeTest(
     assert.equal(api.lines.filter((line) => line.msg === 'sql retry').length, 4);
   },
 );
+
+nodeTest(
+  'postgres: кількість SQL-запитів на GET /tasks не залежить від кількості задач',
+  { skip: !TEST_DATABASE_URL },
+  async (t) => {
+    const api = await startApiFor('postgres');
+    t.after(api.close);
+    const c = api.client();
+    await signIn(c);
+
+    const sqlFor = async () => {
+      api.lines.length = 0;
+      const res = await c.get('/tasks');
+      await tick();
+      const requestId = res.headers.get('x-request-id');
+      return api.lines.filter((line) => line.msg === 'sql' && line.requestId === requestId).length;
+    };
+
+    await c.post('/tasks', { title: 'One' });
+    const withOne = await sqlFor();
+
+    for (let i = 0; i < 20; i += 1) {
+      await c.post('/tasks', { title: `Task ${i}` });
+    }
+    const withMany = await sqlFor();
+
+    assert.equal(withOne, 2);
+    assert.equal(withMany, withOne);
+  },
+);
