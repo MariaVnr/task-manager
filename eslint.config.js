@@ -11,6 +11,16 @@ const NO_ASYNC_HOOKS = {
   selector: "CallExpression[callee.name='require'][arguments.0.value=/async_hooks$/]",
   message: 'AsyncLocalStorage дозволений лише в shared/context.js (ADR-0006).',
 };
+const NO_AUTH = {
+  selector: "CallExpression[callee.name='require'][arguments.0.value=/^(\\.\\.\\/)+auth(\\/|$)/]",
+  message: 'Модуль tasks не залежить від auth: залежність передається з src/index.js (ADR-0006).',
+};
+const NO_TASKS = {
+  selector: "CallExpression[callee.name='require'][arguments.0.value=/^(\\.\\.\\/)+tasks(\\/|$)/]",
+  message: 'Модуль auth не залежить від tasks (spec, розділ 3.1).',
+};
+
+const forbid = (...rules) => ({ 'no-restricted-syntax': ['error', ...rules] });
 
 module.exports = [
   js.configs.recommended,
@@ -27,23 +37,12 @@ module.exports = [
       'no-console': 'warn',
     },
   },
-  {
-    files: ['src/**/*.js'],
-    rules: {
-      'no-restricted-syntax': ['error', NO_PG, NO_ASYNC_HOOKS],
-    },
-  },
-  {
-    files: ['src/**/repository.pg.js', 'src/shared/db.js'],
-    rules: {
-      'no-restricted-syntax': ['error', NO_ASYNC_HOOKS],
-    },
-  },
-  {
-    files: ['src/shared/context.js'],
-    rules: {
-      'no-restricted-syntax': ['error', NO_PG],
-    },
-  },
+  { files: ['src/**/*.js'], rules: forbid(NO_PG, NO_ASYNC_HOOKS) },
+  { files: ['src/tasks/**/*.js'], rules: forbid(NO_PG, NO_ASYNC_HOOKS, NO_AUTH) },
+  { files: ['src/auth/**/*.js'], rules: forbid(NO_PG, NO_ASYNC_HOOKS, NO_TASKS) },
+  { files: ['src/tasks/repository.pg.js'], rules: forbid(NO_ASYNC_HOOKS, NO_AUTH) },
+  { files: ['src/auth/repository.pg.js'], rules: forbid(NO_ASYNC_HOOKS, NO_TASKS) },
+  { files: ['src/shared/db.js'], rules: forbid(NO_ASYNC_HOOKS) },
+  { files: ['src/shared/context.js'], rules: forbid(NO_PG) },
   { ignores: ['node_modules/', 'coverage/', 'dist/'] },
 ];
