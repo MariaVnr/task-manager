@@ -4,9 +4,9 @@ const { randomUUID } = require('node:crypto');
 const { createDb } = require('../../src/shared/db');
 const { createLogger } = require('../../src/shared/logger');
 const { runWithContext } = require('../../src/shared/context');
+const { requireTestDatabaseUrl } = require('../helpers/test-db');
 
-const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
-const withDb = TEST_DATABASE_URL ? test : test.skip;
+const TEST_DATABASE_URL = requireTestDatabaseUrl();
 
 const lines = [];
 const log = createLogger((line) => lines.push(JSON.parse(line)));
@@ -58,37 +58,34 @@ test('читальний запит повторюється двічі, а за
   }
 });
 
-withDb('verify проходить, коли БД доступна', async () => {
+test('verify проходить, коли БД доступна', async () => {
   await db.verify();
 });
 
-withDb(
-  'запит логується з requestId, текстом SQL і кількістю рядків, без значень параметрів',
-  async () => {
-    lines.length = 0;
+test('запит логується з requestId, текстом SQL і кількістю рядків, без значень параметрів', async () => {
+  lines.length = 0;
 
-    const result = await runWithContext({ requestId: 'req-1' }, () =>
-      db.query('SELECT $1::text AS value', ['super-secret-value']),
-    );
+  const result = await runWithContext({ requestId: 'req-1' }, () =>
+    db.query('SELECT $1::text AS value', ['super-secret-value']),
+  );
 
-    assert.equal(result.rows[0].value, 'super-secret-value');
-    const entry = lines.find((line) => line.msg === 'sql');
-    assert.equal(entry.requestId, 'req-1');
-    assert.equal(entry.sql, 'SELECT $1::text AS value');
-    assert.equal(entry.rowCount, 1);
-    assert.equal(entry.paramCount, 1);
-    assert.ok(!JSON.stringify(lines).includes('super-secret-value'));
-  },
-);
+  assert.equal(result.rows[0].value, 'super-secret-value');
+  const entry = lines.find((line) => line.msg === 'sql');
+  assert.equal(entry.requestId, 'req-1');
+  assert.equal(entry.sql, 'SELECT $1::text AS value');
+  assert.equal(entry.rowCount, 1);
+  assert.equal(entry.paramCount, 1);
+  assert.ok(!JSON.stringify(lines).includes('super-secret-value'));
+});
 
-withDb('помилка SQL передається далі з кодом PostgreSQL і логується', async () => {
+test('помилка SQL передається далі з кодом PostgreSQL і логується', async () => {
   lines.length = 0;
 
   await assert.rejects(db.query('SELEC 1'), { code: '42601' });
 
   assert.ok(lines.some((line) => line.msg === 'sql failed' && line.code === '42601'));
 });
-withDb('транзакція: помилка всередині скасовує всі зміни', async () => {
+test('транзакція: помилка всередині скасовує всі зміни', async () => {
   const email = `tx-${randomUUID()}@example.com`;
 
   await assert.rejects(
@@ -103,7 +100,7 @@ withDb('транзакція: помилка всередині скасовує
   assert.equal(rows.length, 0);
 });
 
-withDb('транзакція: успіх фіксує зміни, усі запити йдуть одним з єднанням', async () => {
+test('транзакція: успіх фіксує зміни, усі запити йдуть одним з єднанням', async () => {
   const email = `tx-ok-${randomUUID()}@example.com`;
 
   await db.transaction(async () => {
@@ -118,7 +115,7 @@ withDb('транзакція: успіх фіксує зміни, усі зап�
   await db.query('DELETE FROM users WHERE email = $1', [email]);
 });
 
-withDb('транзакція: BEGIN, запити та COMMIT мають один requestId', async () => {
+test('транзакція: BEGIN, запити та COMMIT мають один requestId', async () => {
   lines.length = 0;
 
   await runWithContext({ requestId: 'req-tx' }, () =>
@@ -135,7 +132,7 @@ withDb('транзакція: BEGIN, запити та COMMIT мають оди�
   assert.ok(sqlLines.every((line) => line.requestId === 'req-tx'));
 });
 
-withDb('транзакція: помилка запиту дає ROLLBACK, а client повертається в пул', async () => {
+test('транзакція: помилка запиту дає ROLLBACK, а client повертається в пул', async () => {
   lines.length = 0;
 
   await assert.rejects(
@@ -146,5 +143,5 @@ withDb('транзакція: помилка запиту дає ROLLBACK, а cl
   );
 
   assert.ok(lines.some((line) => line.msg === 'sql' && line.sql === 'ROLLBACK'));
-  await db.verify(); // пул працює після відкоту
+  await db.verify();
 });

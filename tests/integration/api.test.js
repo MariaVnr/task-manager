@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { createApplication } = require('../../src/index');
 const { createDb } = require('../../src/shared/db');
 const { createLogger } = require('../../src/shared/logger');
+const { requireTestDatabaseUrl, resetTestDatabase } = require('../helpers/test-db');
 
-const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString();
 
@@ -16,10 +16,10 @@ async function startApiFor(storage, { makeDb, ...options } = {}) {
   if (makeDb) {
     db = makeDb(log);
   } else if (storage === 'postgres') {
-    db = createDb({ connectionString: TEST_DATABASE_URL, log });
+    db = createDb({ connectionString: requireTestDatabaseUrl(), log });
   }
   if (storage === 'postgres') {
-    await db.pool.query('TRUNCATE users, sessions, tasks RESTART IDENTITY CASCADE');
+    await resetTestDatabase(db.pool);
   }
 
   const app = createApplication({ ...options, db: db ?? undefined, log });
@@ -92,8 +92,7 @@ async function signIn(c, email = 'anna@example.com') {
 }
 
 function defineScenarios(storage) {
-  const skip = storage === 'postgres' && !TEST_DATABASE_URL;
-  const test = (name, fn) => nodeTest(`${storage}: ${name}`, { skip }, fn);
+  const test = (name, fn) => nodeTest(`${storage}: ${name}`, fn);
   const startApi = (options) => startApiFor(storage, options);
 
   test('реєстрація: успіх, дубль без урахування регістру, некоректні дані', async (t) => {
@@ -327,7 +326,6 @@ defineScenarios('postgres');
 
 nodeTest(
   'postgres: кожен рядок логу має requestId, а вхід виконується однією транзакцією',
-  { skip: !TEST_DATABASE_URL },
   async (t) => {
     const api = await startApiFor('postgres');
     t.after(api.close);
@@ -386,7 +384,6 @@ nodeTest(
 
 nodeTest(
   'postgres: кількість SQL-запитів на GET /tasks не залежить від кількості задач',
-  { skip: !TEST_DATABASE_URL },
   async (t) => {
     const api = await startApiFor('postgres');
     t.after(api.close);
