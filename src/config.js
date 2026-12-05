@@ -6,6 +6,7 @@ function loadConfig(env = process.env) {
   return {
     databaseUrl,
     port: Number(env.PORT) || 3000,
+    gitSha: env.GIT_SHA || 'unknown',
     cookieOptions: { secure: env.NODE_ENV === 'production' },
   };
 }
