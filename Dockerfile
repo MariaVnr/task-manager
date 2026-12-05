@@ -1,4 +1,5 @@
 FROM node:24-slim
+LABEL org.opencontainers.image.source="https://github.com/MariaVnr/task-manager"
 
 ENV NODE_ENV=production
 WORKDIR /app
