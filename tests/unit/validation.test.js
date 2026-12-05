@@ -213,3 +213,12 @@ test('validateDescription: приймає рядки, зокрема порож�
 test('validateDescription: відхиляє не рядки', () => {
   rejects(validateDescription, [null, undefined, 123, {}, []]);
 });
+
+test('parseDate: формат перевіряється на всьому рядку, масив з рядком не підходить', () => {
+  rejects(parseDate, ['abc2026-06-05', '2026-06-05abc', ['2026-06-05']]);
+});
+
+test('повідомлення валідації називають поле', () => {
+  assert.throws(() => validateTitle('   '), /title must be 1-255 characters/);
+  assert.throws(() => validateDescription(5), /description must be a string/);
+});

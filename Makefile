@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test coverage build check db-up db-down migrate migrate-test
+.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test
 
 setup:
 	npm install
@@ -14,6 +14,9 @@ test: db-up migrate-test
 
 coverage: db-up migrate-test
 	npm run coverage
+
+mutation:
+	npm run mutation
 
 build:
 	npm run build

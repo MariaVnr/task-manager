@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "coverage": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage \"tests/**/*.test.js\"",
+    "mutation": "stryker run",
     "build": "node -e \"require('./src/index')\"",
     "start": "node --env-file-if-exists=.env src/server.js",
     "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
@@ -31,6 +32,8 @@
   "homepage": "https://github.com/MariaVnr/task-manager#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/tap-runner": "^10.1.1",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",

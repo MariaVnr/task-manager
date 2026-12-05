@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "tap",
+  "tap": {
+    "testFiles": [
+      "tests/unit/validation.test.js",
+      "tests/unit/tasks-service.test.js",
+      "tests/unit/auth-service.test.js",
+      "tests/unit/auth-service.boundaries.test.js",
+      "tests/unit/tasks-service.boundaries.test.js"
+    ],
+    "nodeArgs": ["--test-reporter=tap", "--test-concurrency=1"],
+    "forceBail": false
+  },
+  "mutate": ["src/tasks/validation.js", "src/tasks/service.js", "src/auth/service.js"],
+  "reporters": ["clear-text", "html"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "coverageAnalysis": "off",
+  "timeoutMS": 10000,
+  "tempDirName": ".stryker-tmp"
+}
