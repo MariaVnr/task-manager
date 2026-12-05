@@ -15,7 +15,7 @@ test('міграції трьох типів ведуть облік в окре
 
   assert.deepEqual(
     schema.rows.map((row) => row.name),
-    ['001_init'],
+    ['001_init', '002_audit_bad_migration'],
   );
   assert.deepEqual(
     indexes.rows.map((row) => row.name),
