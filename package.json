@@ -12,9 +12,12 @@
     "mutation": "stryker run",
     "build": "node -e \"require('./src/index')\"",
     "start": "node --env-file-if-exists=.env src/server.js",
-    "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
-    "migrate:down": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations",
-    "migrate:test": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations -d TEST_DATABASE_URL",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js all",
+    "migrate:schema": "node --env-file-if-exists=.env scripts/migrate.js schema",
+    "migrate:data": "node --env-file-if-exists=.env scripts/migrate.js data",
+    "migrate:indexes": "node --env-file-if-exists=.env scripts/migrate.js indexes",
+    "migrate:down": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations/schema",
+    "migrate:test": "node --env-file-if-exists=.env scripts/migrate.js all --test",
     "check": "npm run format:check && npm run lint && npm run test && npm run build",
     "prepare": "husky"
   },
@@ -31,6 +34,8 @@
   },
   "homepage": "https://github.com/MariaVnr/task-manager#readme",
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/tap-runner": "^10.1.1",
@@ -38,13 +43,13 @@
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "node-pg-migrate": "^9.0.0",
     "prettier": "^3.10.1"
   },
   "dependencies": {
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1"
   }
 }

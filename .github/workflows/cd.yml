@@ -1,0 +1,65 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and publish image
+        id: image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build --build-arg GIT_SHA="$GITHUB_SHA" -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:staging" .
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:staging"
+          # Деплоїмо за digest, а не за тегом: тег можна перезаписати.
+          echo "ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+        run: |
+          : "${RENDER_DEPLOY_HOOK:?secret RENDER_DEPLOY_HOOK is not set}"
+          ENCODED="$(jq -rn --arg value "$IMAGE_REF" '$value | @uri')"
+          curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK}&imgURL=${ENCODED}"
+          echo "deploy requested for $IMAGE_REF"
+
+      - name: Wait until staging serves this commit
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          : "${STAGING_URL:?variable STAGING_URL is not set}"
+          deadline=$((SECONDS + 300))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            body="$(curl --silent --max-time 10 "$STAGING_URL/version" || true)"
+            sha="$(printf '%s' "$body" | jq -r '.sha // empty' 2>/dev/null || true)"
+            if [ "$sha" = "$GITHUB_SHA" ]; then
+              echo "staging serves $sha"
+              exit 0
+            fi
+            echo "waiting: staging reports '${sha:-no answer}', expected $GITHUB_SHA"
+            sleep 10
+          done
+          echo "::error::staging did not report $GITHUB_SHA within 5 minutes"
+          exit 1

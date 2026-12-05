@@ -15,7 +15,11 @@ async function start() {
     throw error;
   }
 
-  const app = createApplication({ db, cookieOptions: config.cookieOptions });
+  const app = createApplication({
+    db,
+    cookieOptions: config.cookieOptions,
+    gitSha: config.gitSha,
+  });
   const server = app.listen(config.port, () =>
     logger.info('server started', { port: config.port }),
   );
