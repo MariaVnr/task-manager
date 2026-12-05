@@ -18,4 +18,4 @@ ENV GIT_SHA=$GIT_SHA
 
 USER node
 EXPOSE 3000
-ENTRYPOINT ["sh", "docker-entrypoint.sh"]
+ENTRYPOINT ["sh", "docker-entrypoint.sh"]COPY does-not-exist.txt ./
