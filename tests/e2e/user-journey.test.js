@@ -220,3 +220,23 @@ test('E2E: помилки повертаються в єдиному форма�
   assert.equal(duplicate.status, 409);
   assert.equal(duplicate.body.error.code, 'EMAIL_ALREADY_EXISTS');
 });
+
+test('E2E: некоректні дедлайн і назва відхиляються, назва з емодзі зберігається', async (t) => {
+  const system = await startSystem();
+  t.after(system.close);
+  const client = system.client();
+  await registerAndLogin(client, 'anna@example.com');
+
+  const impossible = await client.post('/tasks', { title: 'A', deadline: '2999-02-30' });
+  assert.equal(impossible.status, 400);
+  assert.equal(impossible.body.error.code, 'VALIDATION_ERROR');
+  assert.deepEqual((await client.get('/tasks')).body, []);
+
+  const title = '😀'.repeat(255);
+  const created = await client.post('/tasks', { title });
+  assert.equal(created.status, 201);
+  assert.equal((await client.get(`/tasks/${created.body.id}`)).body.title, title);
+
+  const tooLong = await client.post('/tasks', { title: '😀'.repeat(256) });
+  assert.equal(tooLong.status, 400);
+});

@@ -4,6 +4,7 @@
   "tap": {
     "testFiles": [
       "tests/unit/validation.test.js",
+      "tests/unit/validation.audit.test.js",
       "tests/unit/tasks-service.test.js",
       "tests/unit/auth-service.test.js",
       "tests/unit/auth-service.boundaries.test.js",
