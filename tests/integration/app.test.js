@@ -1,10 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { createApp } = require('../src/app');
-const { createLogger } = require('../src/shared/logger');
-const { getContext } = require('../src/shared/context');
-const { NotFound, ValidationError } = require('../src/shared/errors');
+const { createApp } = require('../../src/app');
+const { createLogger } = require('../../src/shared/logger');
+const { getContext } = require('../../src/shared/context');
+const { NotFound, ValidationError } = require('../../src/shared/errors');
 
 async function startServer(configure) {
   const lines = [];
