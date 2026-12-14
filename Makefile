@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test
+.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test seed-load
 
 setup:
 	npm install
@@ -35,3 +35,6 @@ migrate:
 
 migrate-test:
 	npm run migrate:test
+
+seed-load: db-up
+	node --env-file-if-exists=.env scripts/seed-load.js
