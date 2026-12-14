@@ -45,4 +45,5 @@ module.exports = [
   { files: ['src/shared/db.js'], rules: forbid(NO_ASYNC_HOOKS) },
   { files: ['src/shared/context.js'], rules: forbid(NO_PG) },
   { ignores: ['node_modules/', 'coverage/', 'dist/'] },
+  { ignores: ['node_modules/', 'coverage/', 'dist/', 'load/'] },
 ];

@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test seed-load
+.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test seed-load load load-smoke
 
 setup:
 	npm install
@@ -38,3 +38,16 @@ migrate-test:
 
 seed-load: db-up
 	node --env-file-if-exists=.env scripts/seed-load.js
+
+LABEL ?= baseline
+RUNS ?= 5
+VUS ?= 20
+WARMUP ?= 15
+DURATION ?= 60
+THINK ?= 1
+
+load: db-up
+	node --env-file-if-exists=.env scripts/load.js --label=$(LABEL) --runs=$(RUNS) --vus=$(VUS) --warmup=$(WARMUP) --duration=$(DURATION) --think=$(THINK)
+
+load-smoke: db-up
+	$(MAKE) load LABEL=smoke RUNS=1 WARMUP=5 DURATION=15

@@ -3,5 +3,8 @@ node_modules/
 .DS_Store
 coverage/
 dist/
-reports/
+reports/*
+!reports/load/
+reports/load/smoke/
+reports/load/**/*.log
 .stryker-tmp/
