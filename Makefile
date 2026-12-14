@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test seed-load load load-smoke profile
+.PHONY: setup fmt lint test coverage mutation build check db-up db-down migrate migrate-test seed-load load load-smoke profile db-analyze
 
 LABEL ?= baseline
 RUNS ?= 5
@@ -55,3 +55,6 @@ load-smoke: db-up
 
 profile: db-up
 	$(MAKE) load LABEL=profile RUNS=1 VUS=100 THINK=0 WARMUP=15 DURATION=30 PROFILE=1
+
+db-analyze: db-up
+	node --env-file-if-exists=.env scripts/db-analysis.js

@@ -8,4 +8,5 @@ reports/*
 reports/load/smoke/
 reports/load/**/*.log
 reports/load/**/*.cpuprofile
+reports/load/**/stop
 .stryker-tmp/
