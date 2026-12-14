@@ -1,9 +1,19 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createDb } = require('../../src/shared/db');
 const { requireTestDatabaseUrl } = require('../helpers/test-db');
 
 const INDEX_NAME = 'tasks_user_status_deadline_idx';
+
+function migrationNames(dir) {
+  return fs
+    .readdirSync(path.join(__dirname, '../../migrations', dir))
+    .filter((file) => /\.(sql|js)$/.test(file))
+    .map((file) => file.replace(/\.(sql|js)$/, ''))
+    .sort();
+}
 
 test('міграції трьох типів ведуть облік в окремих таблицях', async (t) => {
   const db = createDb({ connectionString: requireTestDatabaseUrl() });
@@ -13,14 +23,8 @@ test('міграції трьох типів ведуть облік в окре
   const indexes = await db.query('SELECT name FROM pgmigrations_indexes ORDER BY name');
   const data = await db.query("SELECT to_regclass('pgmigrations_data') AS name");
 
-  assert.deepEqual(
-    schema.rows.map((row) => row.name),
-    ['001_init'],
-  );
-  assert.deepEqual(
-    indexes.rows.map((row) => row.name),
-    ['001_tasks_user_status_deadline_idx'],
-  );
+  assert.deepEqual(schema.rows.map((row) => row.name).sort(), migrationNames('schema'));
+  assert.deepEqual(indexes.rows.map((row) => row.name).sort(), migrationNames('indexes'));
   assert.equal(data.rows[0].name, 'pgmigrations_data');
 });
 
