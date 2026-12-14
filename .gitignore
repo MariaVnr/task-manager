@@ -7,4 +7,5 @@ reports/*
 !reports/load/
 reports/load/smoke/
 reports/load/**/*.log
+reports/load/**/*.cpuprofile
 .stryker-tmp/

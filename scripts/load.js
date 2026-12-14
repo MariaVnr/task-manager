@@ -3,6 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { Client } = require('pg');
+const { buildReport } = require('./profile-report');
 
 const ROOT = path.resolve(__dirname, '..');
 const K6_IMAGE = process.env.K6_IMAGE || 'grafana/k6:1.7.0';
@@ -39,6 +40,7 @@ function parseArgs(argv) {
     warmup: number(args.warmup, 15),
     duration: number(args.duration, 60),
     think: number(args.think, 1),
+    profile: args.profile === '1',
   };
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(config.label)) {
     throw new Error(`Некоректна назва --label=${config.label}: дозволені a-z, 0-9, ".", "_", "-"`);
@@ -122,9 +124,17 @@ async function waitFor(url, timeoutMs) {
   throw new Error(`Не дочекалась відповіді ${url} за ${timeoutMs / 1000} с`);
 }
 
-async function startServer(sha, logFile) {
+async function startServer(sha, logFile, profileDir) {
   const fd = fs.openSync(logFile, 'w');
-  const child = spawn(process.execPath, ['src/server.js'], {
+  const flags = profileDir
+    ? [
+        '--cpu-prof',
+        `--cpu-prof-dir=${profileDir}`,
+        '--require',
+        path.join(ROOT, 'scripts', 'profile-hooks.js'),
+      ]
+    : [];
+  const child = spawn(process.execPath, [...flags, 'src/server.js'], {
     cwd: ROOT,
     stdio: ['ignore', fd, fd],
     env: {
@@ -132,6 +142,7 @@ async function startServer(sha, logFile) {
       DATABASE_URL: LOAD_DATABASE_URL,
       PORT: String(SERVER_PORT),
       GIT_SHA: sha,
+      ...(profileDir ? { PROFILE_DIR: profileDir } : {}),
     },
   });
   fs.closeSync(fd);
@@ -154,8 +165,12 @@ async function startServer(sha, logFile) {
   }
   return {
     async stop() {
-      child.kill('SIGTERM');
-      const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+      if (profileDir) {
+        fs.writeFileSync(path.join(profileDir, 'stop'), '');
+      } else {
+        child.kill('SIGTERM');
+      }
+      const timer = setTimeout(() => child.kill('SIGKILL'), profileDir ? 20000 : 5000);
       await exited;
       clearTimeout(timer);
     },
@@ -334,7 +349,7 @@ function renderMarkdown(summary) {
 async function main() {
   const config = parseArgs(process.argv.slice(2));
   const outDir = path.join(ROOT, 'reports', 'load', config.label);
-  if (fs.existsSync(path.join(outDir, 'summary.json')) && !config.label.startsWith('smoke')) {
+  if (fs.existsSync(path.join(outDir, 'summary.json')) && !/^(smoke|profile)/.test(config.label)) {
     throw new Error(
       `Результати "${config.label}" уже існують у ${outDir}. ` +
         'Базова лінія не перезаписується: обери іншу назву, наприклад LABEL=after-fix.',
@@ -356,7 +371,11 @@ async function main() {
     log(`\n=== Прогін ${n} з ${config.runs} ===`);
     checksums.add(seedDatabase());
     postgres = await postgresVersion();
-    const server = await startServer(git.sha, path.join(outDir, `server-run-${n}.log`));
+    const profileDir = config.profile ? path.join(outDir, `profile-run-${n}`) : undefined;
+    if (profileDir) {
+      fs.mkdirSync(profileDir, { recursive: true });
+    }
+    const server = await startServer(git.sha, path.join(outDir, `server-run-${n}.log`), profileDir);
     try {
       const { thresholdsCrossed } = runK6(config, outDir, n);
       if (thresholdsCrossed) {
@@ -364,6 +383,10 @@ async function main() {
       }
     } finally {
       await server.stop();
+    }
+    if (profileDir) {
+      buildReport(profileDir, config.duration);
+      log(`Профіль: ${path.relative(ROOT, profileDir)}${path.sep}profile.md`);
     }
     const result = readRun(path.join(outDir, `run-${n}.json`), config.duration);
     if (result.total.errorRate > ERROR_RATE_LIMIT) {
