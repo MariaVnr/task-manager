@@ -3,17 +3,21 @@
   "testRunner": "tap",
   "tap": {
     "testFiles": [
-      "tests/unit/validation.test.js",
-      "tests/unit/validation.audit.test.js",
-      "tests/unit/tasks-service.test.js",
+      "packages/tasks/test/validation.test.ts",
+      "packages/tasks/test/validation.audit.test.ts",
+      "packages/tasks/test/service.test.ts",
+      "packages/tasks/test/service.boundaries.test.ts",
       "tests/unit/auth-service.test.js",
-      "tests/unit/auth-service.boundaries.test.js",
-      "tests/unit/tasks-service.boundaries.test.js"
+      "tests/unit/auth-service.boundaries.test.js"
     ],
     "nodeArgs": ["--test-reporter=tap", "--test-concurrency=1"],
     "forceBail": false
   },
-  "mutate": ["src/tasks/validation.js", "src/tasks/service.js", "src/auth/service.js"],
+  "mutate": [
+    "packages/tasks/src/validation.ts",
+    "packages/tasks/src/service.ts",
+    "src/auth/service.js"
+  ],
   "reporters": ["clear-text", "html"],
   "htmlReporter": {
     "fileName": "reports/mutation/index.html"

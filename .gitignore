@@ -3,5 +3,10 @@ node_modules/
 .DS_Store
 coverage/
 dist/
-reports/
+reports/*
+!reports/load/
+reports/load/smoke/
+reports/load/**/*.log
+reports/load/**/*.cpuprofile
+reports/load/**/stop
 .stryker-tmp/

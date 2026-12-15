@@ -31,7 +31,7 @@ function createPgTasksRepository({ db }) {
       return toTask(rows[0]);
     },
 
-    async list(userId, { q, status, priority, dueBefore } = {}) {
+    async list(userId, { q, status, priority, dueBefore, limit, offset } = {}) {
       const conditions = ['user_id = $1'];
       const params = [userId];
       const add = (condition, value) => {
@@ -44,11 +44,21 @@ function createPgTasksRepository({ db }) {
       if (priority !== undefined) add('priority = ?', priority);
       if (dueBefore !== undefined) add('deadline <= ?', dueBefore);
 
+      let paging = '';
+      if (limit !== undefined) {
+        params.push(limit);
+        paging += ` LIMIT $${params.length}`;
+      }
+      if (offset) {
+        params.push(offset);
+        paging += ` OFFSET $${params.length}`;
+      }
+
       const { rows } = await db.query(
         `SELECT ${COLUMNS}
          FROM tasks
          WHERE ${conditions.join(' AND ')}
-         ORDER BY created_at DESC, id DESC`,
+         ORDER BY created_at DESC, id DESC${paging}`,
         params,
         { retry: true },
       );

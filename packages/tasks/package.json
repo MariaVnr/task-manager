@@ -1,0 +1,17 @@
+{
+  "name": "@task-manager/tasks",
+  "version": "1.0.0",
+  "description": "Бізнес-логіка завдань Task Manager: валідація, сервіс і порти для репозиторію, користувача та годинника",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/rewrite-dts-imports.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\""
+  }
+}

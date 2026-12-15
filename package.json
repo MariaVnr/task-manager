@@ -6,11 +6,16 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint .",
-    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/**/*.test.js\"",
-    "coverage": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage \"tests/**/*.test.js\"",
+    "lint": "eslint . && npm run typecheck",
+    "typecheck": "npm run typecheck -w @task-manager/tasks",
+    "build:lib": "npm run build -w @task-manager/tasks",
+    "pretest": "npm run build:lib",
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/**/*.test.js\" \"packages/*/test/**/*.test.ts\"",
+    "precoverage": "npm run build:lib",
+    "coverage": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage \"tests/**/*.test.js\" \"packages/*/test/**/*.test.ts\"",
     "mutation": "stryker run",
-    "build": "node -e \"require('./src/index')\"",
+    "build": "npm run build:lib && node -e \"require('./src/index')\"",
+    "prestart": "npm run build:lib",
     "start": "node --env-file-if-exists=.env src/server.js",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.js all",
     "migrate:schema": "node --env-file-if-exists=.env scripts/migrate.js schema",
@@ -39,11 +44,13 @@
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/tap-runner": "^10.1.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -51,5 +58,8 @@
     "express": "^5.3.0",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }
