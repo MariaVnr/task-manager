@@ -1,257 +1,253 @@
 {
   "metrics": {
-    "seconds": 30,
-    "cpuMean": 363.5296534257028,
-    "cpuMax": 468.14835273088516,
-    "rssMean": 320.32994791666664,
-    "rssMax": 543.421875,
-    "heapMax": 136.24671936035156,
-    "loopP50": 12.423713133333331,
-    "loopP99": 83.54201500000002,
-    "loopMax": 144.572415,
+    "seconds": 31,
+    "cpuMean": 643.0121837851021,
+    "cpuMax": 747.1974107538327,
+    "rssMean": 324.79498487903226,
+    "rssMax": 444.62890625,
+    "heapMax": 66.72462463378906,
+    "loopP50": 11.124206483870966,
+    "loopP99": 16.158586870967742,
+    "loopMax": 48.857087,
     "poolTotalMax": 10,
-    "poolWaitingMean": 77.86666666666666,
+    "poolWaitingMean": 75.12903225806451,
     "poolWaitingMax": 85
   },
   "profile": {
     "categories": [
       {
-        "name": "npm: express",
-        "percent": 30.47648637683936
-      },
-      {
         "name": "Node.js (нативне)",
-        "percent": 17.010740217377645
-      },
-      {
-        "name": "npm: postgres-date",
-        "percent": 12.346948377417553
-      },
-      {
-        "name": "Node.js (вбудоване)",
-        "percent": 10.082749849777088
+        "percent": 24.369418919794185
       },
       {
         "name": "(idle)",
-        "percent": 9.158262700148468
+        "percent": 21.42919788719199
       },
       {
-        "name": "npm: pg",
-        "percent": 4.604509330653637
+        "name": "Node.js (вбудоване)",
+        "percent": 13.845790803098856
+      },
+      {
+        "name": "npm: express",
+        "percent": 11.23433220680152
       },
       {
         "name": "код застосунку (src)",
-        "percent": 4.532180336026662
+        "percent": 7.148646230064169
       },
       {
-        "name": "npm: pg-protocol",
-        "percent": 3.331723689040722
+        "name": "npm: pg",
+        "percent": 4.688268213931995
       },
       {
-        "name": "(garbage collector)",
-        "percent": 2.189032905775943
+        "name": "npm: postgres-date",
+        "percent": 3.9279284096327154
       },
       {
         "name": "(program)",
-        "percent": 1.8976736223366497
+        "percent": 3.202340272255059
+      },
+      {
+        "name": "npm: pg-protocol",
+        "percent": 2.1827446989873946
       },
       {
         "name": "npm: pg-pool",
-        "percent": 1.0257257424121804
+        "percent": 1.9447366158663408
       },
       {
         "name": "npm: router",
-        "percent": 0.9465568428598843
-      },
-      {
-        "name": "npm: pg-types",
-        "percent": 0.8025555111450619
-      },
-      {
-        "name": "npm: etag",
-        "percent": 0.32607880083800167
+        "percent": 1.7381867083557774
       },
       {
         "name": "npm: content-type",
-        "percent": 0.29292592832959624
+        "percent": 0.6078024875926549
       },
       {
-        "name": "npm: argon2",
-        "percent": 0.14543464512509943
+        "name": "npm: pg-types",
+        "percent": 0.46317888381379363
+      },
+      {
+        "name": "інше",
+        "percent": 0.3874552516035686
+      },
+      {
+        "name": "(garbage collector)",
+        "percent": 0.37127114197244326
       },
       {
         "name": "npm: body-parser",
-        "percent": 0.13546478370617315
+        "percent": 0.36439747893240615
       },
       {
-        "name": "npm: path-to-regexp",
-        "percent": 0.12560492075826812
-      },
-      {
-        "name": "npm: debug",
-        "percent": 0.11459840708214156
+        "name": "npm: etag",
+        "percent": 0.3467032968681398
       },
       {
         "name": "npm: raw-body",
-        "percent": 0.11152844975454843
+        "percent": 0.3292257918638164
       },
       {
         "name": "npm: mime-types",
-        "percent": 0.09860196276605089
+        "percent": 0.2658327511109616
+      },
+      {
+        "name": "npm: path-to-regexp",
+        "percent": 0.26186256067416036
+      },
+      {
+        "name": "npm: debug",
+        "percent": 0.1641378731466486
       },
       {
         "name": "npm: cookie",
-        "percent": 0.06415577490139554
-      },
-      {
-        "name": "npm: cookie-parser",
-        "percent": 0.06096248595477856
+        "percent": 0.15338735748024712
       },
       {
         "name": "npm: type-is",
-        "percent": 0.04860599104339117
+        "percent": 0.1456469862004381
       },
       {
-        "name": "npm: iconv-lite",
-        "percent": 0.039399452347612364
+        "name": "npm: argon2",
+        "percent": 0.12166583590459555
+      },
+      {
+        "name": "npm: cookie-parser",
+        "percent": 0.11199203855144918
       },
       {
         "name": "npm: @phc/format",
-        "percent": 0.015983111168088097
+        "percent": 0.07594364276339788
       },
       {
         "name": "npm: parseurl",
-        "percent": 0.007959889357537931
+        "percent": 0.0720567896573439
       },
       {
-        "name": "npm: fresh",
-        "percent": 0.0038766127817490004
-      },
-      {
-        "name": "npm: bytes",
-        "percent": 0.003673282274709715
+        "name": "npm: iconv-lite",
+        "percent": 0.04584886588393357
       }
     ],
     "functions": [
       {
-        "name": "json response.js:236",
-        "percent": 23.237960325684806
-      },
-      {
-        "name": "parseDate index.js:8",
-        "percent": 12.346948377417553
-      },
-      {
         "name": "(idle)",
-        "percent": 9.158262700148468
-      },
-      {
-        "name": "stringify response.js:1026",
-        "percent": 6.472340034473521
+        "percent": 21.42919788719199
       },
       {
         "name": "writev",
-        "percent": 5.465960689813079
+        "percent": 10.94716843251248
       },
       {
-        "name": "utf8Slice",
-        "percent": 4.743147403584424
+        "name": "stringify response.js:1026",
+        "percent": 8.336379868354351
       },
       {
         "name": "writeBuffer",
-        "percent": 2.9855518341628384
+        "percent": 7.615251944918292
       },
       {
-        "name": "(garbage collector)",
-        "percent": 2.189032905775943
-      },
-      {
-        "name": "(program)",
-        "percent": 1.8976736223366497
+        "name": "parseDate index.js:8",
+        "percent": 3.9279284096327154
       },
       {
         "name": "log logger.js:4",
-        "percent": 1.7315125986415456
+        "percent": 3.7858782626273304
       },
       {
-        "name": "toString node:buffer:908",
-        "percent": 1.4910759407110907
-      },
-      {
-        "name": "parseDataRowMessage parser.js:228",
-        "percent": 1.4795427676888624
-      },
-      {
-        "name": "(anonymous)",
-        "percent": 1.468759584241779
-      },
-      {
-        "name": "parseRow result.js:63",
-        "percent": 1.4466432249925059
-      },
-      {
-        "name": "RegExp: (\\d{1,})-(\\d{2})-(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})(\\.\\d{1,})?.*?( BC)?$",
-        "percent": 1.327028220974395
-      },
-      {
-        "name": "emit node:events:456",
-        "percent": 1.114684505885368
-      },
-      {
-        "name": "_handleDataRow client.js:455",
-        "percent": 1.0984413983312298
+        "name": "(program)",
+        "percent": 3.202340272255059
       },
       {
         "name": "addFields result.js:82",
-        "percent": 0.9771764172478002
+        "percent": 2.0311174259325306
       },
       {
-        "name": "update hash:136",
-        "percent": 0.8450449205422711
+        "name": "(anonymous)",
+        "percent": 1.7979062395692913
       },
       {
-        "name": "toTask repository.pg.js:4",
-        "percent": 0.7350664492430222
+        "name": "json response.js:236",
+        "percent": 1.6286814557538276
       },
       {
-        "name": "handlePacket parser.js:91",
-        "percent": 0.6590541724803359
-      },
-      {
-        "name": "parseInteger textParsers.js:109",
-        "percent": 0.6042416010417455
-      },
-      {
-        "name": "parse parser.js:26",
-        "percent": 0.5451057563633199
-      },
-      {
-        "name": "Hash hash:92",
-        "percent": 0.5242593794612922
+        "name": "utf8Slice",
+        "percent": 1.5529878249826716
       },
       {
         "name": "runMicrotasks",
-        "percent": 0.4548403443858797
+        "percent": 0.9360115640213542
       },
       {
-        "name": "(anonymous) connection.js:138",
-        "percent": 0.4026444032427949
-      },
-      {
-        "name": "_pulseQueue index.js:127",
-        "percent": 0.36637157410178667
-      },
-      {
-        "name": "writevGeneric stream_base_commons:121",
-        "percent": 0.3464851838559444
-      },
-      {
-        "name": "run db.js:52",
-        "percent": 0.3355120030498243
+        "name": "Hash hash:92",
+        "percent": 0.896629675003411
       },
       {
         "name": "insert timers:387",
-        "percent": 0.3280554400293836
+        "percent": 0.8617280008864424
+      },
+      {
+        "name": "writevGeneric stream_base_commons:121",
+        "percent": 0.7574863340944921
+      },
+      {
+        "name": "compact db.js:27",
+        "percent": 0.6580148961145169
+      },
+      {
+        "name": "_pulseQueue index.js:127",
+        "percent": 0.6427074952028532
+      },
+      {
+        "name": "handle application.js:152",
+        "percent": 0.6397640206808586
+      },
+      {
+        "name": "emit node:events:456",
+        "percent": 0.6269567396916139
+      },
+      {
+        "name": "toString node:buffer:908",
+        "percent": 0.6144428061065995
+      },
+      {
+        "name": "parseRow result.js:63",
+        "percent": 0.5310288050150139
+      },
+      {
+        "name": "next index.js:189",
+        "percent": 0.5239117969691947
+      },
+      {
+        "name": "run db.js:52",
+        "percent": 0.48775672939778675
+      },
+      {
+        "name": "RegExp: (\\d{1,})-(\\d{2})-(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})(\\.\\d{1,})?.*?( BC)?$",
+        "percent": 0.46703906897400843
+      },
+      {
+        "name": "AsyncContextFrame async_context_frame:67",
+        "percent": 0.4570952586692409
+      },
+      {
+        "name": "parse parser.js:26",
+        "percent": 0.4285805575807453
+      },
+      {
+        "name": "_write writable:451",
+        "percent": 0.4203734972487514
+      },
+      {
+        "name": "createWriteWrap stream_base_commons:108",
+        "percent": 0.40710952768701136
+      },
+      {
+        "name": "_storeHeader node:_http_outgoing:402",
+        "percent": 0.4023426323682659
+      },
+      {
+        "name": "(garbage collector)",
+        "percent": 0.37127114197244326
       }
     ]
   }
