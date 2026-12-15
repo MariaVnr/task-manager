@@ -5,6 +5,8 @@ export const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'done'];
 export const PRIORITIES: readonly TaskPriority[] = ['low', 'medium', 'high'];
 export const MAX_TITLE_LENGTH = 255;
 export const MAX_ID = 2147483647;
+export const DEFAULT_LIMIT = 50;
+export const MAX_LIMIT = 200;
 
 const ISO_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2})))?$/;
@@ -90,4 +92,16 @@ export function validateEnum<T extends string>(
     throw new TasksValidationError(`${field} must be one of: ${allowed.join(', ')}`);
   }
   return value as T;
+}
+
+export function parseIntParam(value: unknown, field: string, min: number, max: number): number {
+  if (
+    typeof value !== 'string' ||
+    !/^\d+$/.test(value) ||
+    Number(value) < min ||
+    Number(value) > max
+  ) {
+    throw new TasksValidationError(`${field} must be an integer from ${min} to ${max}`);
+  }
+  return Number(value);
 }

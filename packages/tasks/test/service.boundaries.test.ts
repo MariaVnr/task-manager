@@ -96,7 +96,11 @@ test('список: параметр q обрізається, порожній 
   await asUser(() => tasks.list({ q: '   ' }));
   await asUser(() => tasks.list({ q: '' }));
 
-  assert.deepEqual(received, [{ q: 'report' }, {}, {}]);
+  assert.deepEqual(received, [
+    { q: 'report', limit: 50, offset: 0 },
+    { limit: 50, offset: 0 },
+    { limit: 50, offset: 0 },
+  ]);
 });
 
 test('редагування: окремо змінюються опис і дедлайн, решта полів лишається', async () => {
@@ -138,4 +142,57 @@ test('повідомлення про помилки називають поле
   for (const [call, pattern] of cases) {
     assert.match(await messageOf(asUser(call)), pattern);
   }
+});
+
+test('список: без limit повертається не більше 50 завдань, limit і offset листають список', async () => {
+  const { tasks, asUser } = setup();
+  for (let index = 1; index <= 60; index += 1) {
+    await asUser(() => tasks.create({ title: `Завдання ${index}` }));
+  }
+
+  const first = await asUser(() => tasks.list({}));
+  const second = await asUser(() => tasks.list({ limit: '50', offset: '50' }));
+  const small = await asUser(() => tasks.list({ limit: '1' }));
+
+  assert.equal(first.length, 50);
+  assert.equal(second.length, 10);
+  assert.equal(small.length, 1);
+  assert.equal(first[0]?.title, 'Завдання 60');
+  assert.equal(second[9]?.title, 'Завдання 1');
+});
+
+test('список: межі limit (1..200) і offset (від 0)', async () => {
+  const { tasks, asUser } = setup();
+  await asUser(() => tasks.list({ limit: '200', offset: '0' }));
+
+  const bad = [
+    { limit: '0' },
+    { limit: '201' },
+    { limit: '-1' },
+    { limit: 'abc' },
+    { limit: '1.5' },
+    { offset: '-1' },
+    { offset: 'x' },
+    { limit: ['5'] },
+  ];
+  for (const query of bad) {
+    await assert.rejects(
+      asUser(() => tasks.list(query)),
+      { code: 'VALIDATION_ERROR' },
+      JSON.stringify(query),
+    );
+  }
+});
+
+test('список: повідомлення називають параметр і допустимі межі', async () => {
+  const { tasks, asUser } = setup();
+
+  assert.match(
+    await messageOf(asUser(() => tasks.list({ limit: '0' }))),
+    /^limit must be an integer from 1 to 200$/,
+  );
+  assert.match(
+    await messageOf(asUser(() => tasks.list({ offset: '-1' }))),
+    /^offset must be an integer from 0 to 2147483647$/,
+  );
 });

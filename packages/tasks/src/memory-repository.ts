@@ -38,7 +38,10 @@ export function createMemoryTasksRepository({
       return copy(task);
     },
 
-    async list(userId: number, { q, status, priority, dueBefore }: TaskFilter = {}) {
+    async list(
+      userId: number,
+      { q, status, priority, dueBefore, limit, offset = 0 }: TaskFilter = {},
+    ) {
       const needle = q === undefined ? undefined : q.toLowerCase();
       return [...tasks.values()]
         .filter((task) => task.userId === userId)
@@ -50,6 +53,7 @@ export function createMemoryTasksRepository({
             dueBefore === undefined || (task.deadline !== null && task.deadline <= dueBefore),
         )
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
+        .slice(offset, limit === undefined ? undefined : offset + limit)
         .map(copy);
     },
 

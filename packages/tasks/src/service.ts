@@ -4,7 +4,11 @@ import {
   PRIORITIES,
   STATUSES,
   parseDate,
+  DEFAULT_LIMIT,
+  MAX_ID,
+  MAX_LIMIT,
   parseId,
+  parseIntParam,
   requireObject,
   validateDescription,
   validateEnum,
@@ -73,6 +77,13 @@ export function createTasksService({
       if (params.due_before !== undefined) {
         filters.dueBefore = parseDate(params.due_before, 'due_before');
       }
+
+      filters.limit =
+        params.limit === undefined
+          ? DEFAULT_LIMIT
+          : parseIntParam(params.limit, 'limit', 1, MAX_LIMIT);
+      filters.offset =
+        params.offset === undefined ? 0 : parseIntParam(params.offset, 'offset', 0, MAX_ID);
 
       return tasksRepo.list(userId, filters);
     },

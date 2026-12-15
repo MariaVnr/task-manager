@@ -32,6 +32,8 @@ export interface TaskFilter {
   status?: TaskStatus;
   priority?: TaskPriority;
   dueBefore?: Date;
+  limit?: number;
+  offset?: number;
 }
 
 export interface TasksRepository {
