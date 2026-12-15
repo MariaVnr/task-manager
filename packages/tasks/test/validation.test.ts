@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const {
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
   STATUSES,
   PRIORITIES,
   MAX_TITLE_LENGTH,
@@ -11,11 +11,11 @@ const {
   validateTitle,
   validateDescription,
   validateEnum,
-} = require('../../src/tasks/validation');
+} from '../src/validation.ts';
 
 const VALIDATION = { code: 'VALIDATION_ERROR' };
 
-function rejects(fn, values) {
+function rejects(fn: (value: unknown) => unknown, values: unknown[]) {
   for (const value of values) {
     assert.throws(() => fn(value), VALIDATION, `значення: ${String(value)}`);
   }
@@ -215,7 +215,10 @@ test('validateDescription: відхиляє не рядки', () => {
 });
 
 test('parseDate: формат перевіряється на всьому рядку, масив з рядком не підходить', () => {
-  rejects(parseDate, ['abc2026-06-05', '2026-06-05abc', ['2026-06-05']]);
+  rejects(
+    (value) => parseDate(value, 'deadline'),
+    ['abc2026-06-05', '2026-06-05abc', ['2026-06-05']],
+  );
 });
 
 test('повідомлення валідації називають поле', () => {

@@ -1,11 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const {
-  MAX_TITLE_LENGTH,
-  parseId,
-  parseDate,
-  validateTitle,
-} = require('../../src/tasks/validation');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MAX_TITLE_LENGTH, parseId, parseDate, validateTitle } from '../src/validation.ts';
 
 const VALIDATION = { code: 'VALIDATION_ERROR' };
 

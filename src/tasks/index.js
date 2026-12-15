@@ -8,5 +8,4 @@ function createTasksModule({ tasksRepo, authenticate }) {
   return { router: createTasksRouter({ tasks: service, authenticate }) };
 }
 
-module.exports = { createTasksModule, createMemoryTasksRepository };
 module.exports = { createTasksModule, createMemoryTasksRepository, createPgTasksRepository };

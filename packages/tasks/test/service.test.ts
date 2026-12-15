@@ -1,14 +1,33 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { runWithContext } = require('../../src/shared/context');
-const { createTasksService } = require('../../src/tasks/service');
-const { createMemoryTasksRepository } = require('../../src/tasks/repository.memory');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTasksService, createMemoryTasksRepository } from '../src/index.ts';
+import type { TasksRepository } from '../src/index.ts';
+
+function createUserFake() {
+  let current: number | null = null;
+  const currentUserId = () => {
+    if (current === null) {
+      throw Object.assign(new Error('Unauthorized'), { code: 'UNAUTHORIZED' });
+    }
+    return current;
+  };
+  const as = <T>(userId: number, fn: () => T): T => {
+    current = userId;
+    try {
+      return fn();
+    } finally {
+      current = null;
+    }
+  };
+  return { currentUserId, as };
+}
 
 function setup() {
   const now = () => new Date('2026-06-01T12:00:00Z');
   const tasksRepo = createMemoryTasksRepository({ now });
-  const tasks = createTasksService({ tasksRepo, now });
-  const asUser = (userId, fn) => runWithContext({ requestId: 'test', userId }, fn);
+  const user = createUserFake();
+  const tasks = createTasksService({ tasksRepo, currentUserId: user.currentUserId, now });
+  const asUser = user.as;
   return { tasks, asUser };
 }
 
@@ -42,7 +61,7 @@ test('створення: дедлайн перетворюється на да�
   );
 
   assert.equal(task.priority, 'high');
-  assert.equal(task.deadline.toISOString(), '2026-06-05T10:00:00.000Z');
+  assert.equal(task.deadline?.toISOString(), '2026-06-05T10:00:00.000Z');
 });
 
 test('створення: некоректні дані відхиляються', async () => {

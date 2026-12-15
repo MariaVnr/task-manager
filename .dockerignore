@@ -16,3 +16,4 @@ docker
 *.md
 Dockerfile
 .dockerignore
+packages/*/dist
