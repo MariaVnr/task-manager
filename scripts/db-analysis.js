@@ -5,6 +5,7 @@ const { Client } = require('pg');
 const LOAD_DATABASE_URL =
   process.env.LOAD_DATABASE_URL ||
   'postgres://taskmanager:taskmanager@127.0.0.1:5439/taskmanager_load';
+const PAGE = 50;
 const HEAVY_USER = 1;
 const NORMAL_USER = 500;
 const COLUMNS =
@@ -12,28 +13,33 @@ const COLUMNS =
 
 const QUERIES = [
   {
-    name: 'S1 список, звичайний користувач',
-    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC`,
+    name: 'S1 список, звичайний користувач (перша сторінка, LIMIT 50)',
+    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT ${PAGE}`,
     params: [NORMAL_USER],
   },
   {
-    name: 'S1 список, «важкий» користувач',
+    name: 'S1 список, «важкий» користувач (перша сторінка, LIMIT 50)',
+    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT ${PAGE}`,
+    params: [HEAVY_USER],
+  },
+  {
+    name: 'S1 список, «важкий» користувач, без LIMIT (як було до виправлення)',
     sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC`,
     params: [HEAVY_USER],
   },
   {
     name: 'S2 фільтр status + due_before, «важкий» користувач',
-    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND status = $2 AND deadline <= $3 ORDER BY created_at DESC, id DESC`,
+    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND status = $2 AND deadline <= $3 ORDER BY created_at DESC, id DESC LIMIT ${PAGE}`,
     params: [HEAVY_USER, 'todo', '2026-06-30'],
   },
   {
     name: 'S3 пошук ILIKE, звичайний користувач',
-    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND title ILIKE $2 ORDER BY created_at DESC, id DESC`,
+    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND title ILIKE $2 ORDER BY created_at DESC, id DESC LIMIT ${PAGE}`,
     params: [NORMAL_USER, '%report%'],
   },
   {
     name: 'S3 пошук ILIKE, «важкий» користувач',
-    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND title ILIKE $2 ORDER BY created_at DESC, id DESC`,
+    sql: `SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 AND title ILIKE $2 ORDER BY created_at DESC, id DESC LIMIT ${PAGE}`,
     params: [HEAVY_USER, '%report%'],
   },
   {
@@ -65,11 +71,11 @@ async function explain(client, { sql, params }) {
   };
 }
 
-async function jsonSize(client, userId) {
+async function jsonSize(client, userId, limit) {
   const { rows } = await client.query(
     `SELECT count(*)::int AS rows, coalesce(sum(octet_length(row_to_json(t)::text)), 0)::int AS bytes
-     FROM (SELECT ${COLUMNS} FROM tasks WHERE user_id = $1) t`,
-    [userId],
+     FROM (SELECT ${COLUMNS} FROM tasks WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2) t`,
+    [userId, limit],
   );
   return rows[0];
 }
@@ -107,8 +113,10 @@ async function main() {
          FROM pg_stat_user_indexes ORDER BY relname, indexrelname`,
       )
     ).rows;
-    const normalSize = await jsonSize(client, NORMAL_USER);
-    const heavySize = await jsonSize(client, HEAVY_USER);
+    const ALL = 2147483647;
+    const normalSize = await jsonSize(client, NORMAL_USER, PAGE);
+    const heavySize = await jsonSize(client, HEAVY_USER, PAGE);
+    const heavyFullSize = await jsonSize(client, HEAVY_USER, ALL);
 
     const results = [];
     for (const query of QUERIES) {
@@ -134,8 +142,9 @@ async function main() {
       '',
       '| Користувач | Завдань | Розмір JSON, КБ |',
       '| --- | --- | --- |',
-      `| звичайний (id ${NORMAL_USER}) | ${normalSize.rows} | ${(normalSize.bytes / 1024).toFixed(1)} |`,
-      `| «важкий» (id ${HEAVY_USER}) | ${heavySize.rows} | ${(heavySize.bytes / 1024).toFixed(1)} |`,
+      `| звичайний (id ${NORMAL_USER}), перша сторінка | ${normalSize.rows} | ${(normalSize.bytes / 1024).toFixed(1)} |`,
+      `| «важкий» (id ${HEAVY_USER}), перша сторінка (limit ${PAGE}) | ${heavySize.rows} | ${(heavySize.bytes / 1024).toFixed(1)} |`,
+      `| «важкий» (id ${HEAVY_USER}), усі завдання (як було до виправлення) | ${heavyFullSize.rows} | ${(heavyFullSize.bytes / 1024).toFixed(1)} |`,
       '',
       '## Розміри таблиць',
       '',
